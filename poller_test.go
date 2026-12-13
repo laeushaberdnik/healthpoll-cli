@@ -51,6 +51,17 @@ func TestLoadConfigRejectsMissingURL(t *testing.T) {
 	}
 }
 
+func TestLoadConfigRejectsNoEndpoints(t *testing.T) {
+	dir := t.TempDir()
+	path := filepath.Join(dir, "empty.ini")
+	if err := os.WriteFile(path, []byte("# no sections\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := LoadConfig(path); err == nil {
+		t.Fatal("expected an error for an empty config")
+	}
+}
+
 func TestPollAllAndRender(t *testing.T) {
 	server := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path == "/bad" {
